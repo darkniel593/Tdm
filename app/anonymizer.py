@@ -10,7 +10,13 @@ from __future__ import annotations
 import hashlib
 from typing import Dict
 
-from app.detectors import is_email, is_ec_phone, validate_ec_cedula
+from app.detectors import (
+    is_email,
+    is_ec_phone,
+    validate_ec_cedula,
+    validate_ec_ruc_empresa,
+    validate_ec_ruc_natural,
+)
 
 
 class DeterministicAnonymizer:
@@ -71,6 +77,10 @@ class DeterministicAnonymizer:
 
         if data_type == "cedula_ec":
             result = self._anonymize_cedula(value, scope)
+        elif data_type == "ruc_natural":
+            result = self._anonymize_ruc_natural(value, scope)
+        elif data_type == "ruc_empresa":
+            result = self._anonymize_ruc_empresa(value, scope)
         elif data_type == "telefono_ec":
             result = self._anonymize_phone(value, scope)
         elif data_type == "email":
@@ -114,6 +124,44 @@ class DeterministicAnonymizer:
 
         verifier = (10 - (total % 10)) % 10
         return first_nine + str(verifier)
+
+    def _anonymize_ruc_natural(self, value: str, scope: str) -> str:
+        """
+        Genera un RUC natural sintético conservando la estructura y el sufijo 001.
+
+        Args:
+            value (str): RUC natural original.
+            scope (str): Contexto de anonimización.
+
+        Returns:
+            str: RUC natural sintético de 13 dígitos.
+        """
+        if not validate_ec_ruc_natural(value):
+            return value
+
+        base_cedula = self._anonymize_cedula(value[:10], scope)
+        return f"{base_cedula}001"
+
+    def _anonymize_ruc_empresa(self, value: str, scope: str) -> str:
+        """
+        Genera un RUC de empresa sintético con estructura estable y determinística.
+
+        Args:
+            value (str): RUC de empresa original.
+            scope (str): Contexto de anonimización.
+
+        Returns:
+            str: RUC de empresa sintético de 13 dígitos.
+        """
+        if not validate_ec_ruc_empresa(value):
+            return value
+
+        digest = self._hash(scope, value)
+        province = (int(digest[0:2], 16) % 24) + 1
+        third_digit = 6 if int(digest[2], 16) % 2 == 0 else 9
+        body = int(digest[3:10], 16) % 10_000_000
+        first_ten = f"{province:02d}{third_digit}{body:07d}"
+        return f"{first_ten}001"
 
     def _anonymize_phone(self, value: str, scope: str) -> str:
         """

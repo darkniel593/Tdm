@@ -8,10 +8,17 @@ automáticamente registros de auditoría detallados sobre las filas cambiadas.
 from __future__ import annotations
 
 from pathlib import Path
+
 import pandas as pd
 
 from app.anonymizer import DeterministicAnonymizer
-from app.detectors import is_email, is_ec_phone, validate_ec_cedula
+from app.detectors import (
+    is_email,
+    is_ec_phone,
+    validate_ec_cedula,
+    validate_ec_ruc_empresa,
+    validate_ec_ruc_natural,
+)
 
 
 def build_column_scope_map(correlation_groups: dict[str, list[str]]) -> dict[str, str]:
@@ -55,6 +62,10 @@ def detect_value_type(value: str) -> str | None:
 
     value = str(value).strip()
 
+    if validate_ec_ruc_natural(value):
+        return "ruc_natural"
+    if validate_ec_ruc_empresa(value):
+        return "ruc_empresa"
     if validate_ec_cedula(value):
         return "cedula_ec"
     if is_ec_phone(value):

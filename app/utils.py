@@ -7,8 +7,13 @@ como la configuración del sistema de bitácoras (logs).
 from __future__ import annotations
 
 import logging
+import random
 from pathlib import Path
-from pythonjsonlogger import jsonlogger
+
+try:
+    from pythonjsonlogger import jsonlogger
+except ImportError:  # pragma: no cover - fallback de infraestructura
+    jsonlogger = None
 
 
 def setup_logger(log_path: str) -> logging.Logger:
@@ -31,15 +36,43 @@ def setup_logger(log_path: str) -> logging.Logger:
 
     if not logger.handlers:
         handler = logging.FileHandler(log_path, encoding="utf-8")
-        formatter = jsonlogger.JsonFormatter(
-            "%(asctime)s %(levelname)s %(name)s %(message)s"
-        )
+        if jsonlogger is not None:
+            formatter = jsonlogger.JsonFormatter(
+                "%(asctime)s %(levelname)s %(name)s %(message)s"
+            )
+        else:
+            formatter = logging.Formatter(
+                "%(asctime)s %(levelname)s %(name)s %(message)s"
+            )
         handler.setFormatter(formatter)
         logger.addHandler(handler)
 
     return logger
 
-import random
+
+def _calculate_ec_cedula_verifier(first_nine: str) -> str:
+    """
+    Calcula el dígito verificador de una cédula ecuatoriana.
+
+    Args:
+        first_nine (str): Los primeros nueve dígitos del identificador.
+
+    Returns:
+        str: El dígito verificador calculado.
+    """
+    digits = list(map(int, first_nine))
+    total = 0
+
+    for i in range(9):
+        num = digits[i]
+        if i % 2 == 0:
+            num *= 2
+            if num > 9:
+                num -= 9
+        total += num
+
+    verifier = (10 - (total % 10)) % 10
+    return str(verifier)
 
 
 def generate_valid_ec_cedula(province_code: int = 17) -> str:
@@ -66,16 +99,38 @@ def generate_valid_ec_cedula(province_code: int = 17) -> str:
 
     third_digit = random.randint(0, 5)
     first_nine = f"{province_code:02d}{third_digit}{random.randint(0, 999999):06d}"
-    digits = list(map(int, first_nine))
+    verifier = _calculate_ec_cedula_verifier(first_nine)
+    return first_nine + verifier
 
-    total = 0
-    for i in range(9):
-        num = digits[i]
-        if i % 2 == 0:
-            num *= 2
-            if num > 9:
-                num -= 9
-        total += num
 
-    verifier = (10 - (total % 10)) % 10
-    return first_nine + str(verifier)
+def generate_valid_ec_ruc_natural(province_code: int = 17) -> str:
+    """
+    Genera un RUC natural ecuatoriano válido con sufijo 001.
+
+    Args:
+        province_code (int, optional): Código de provincia para la base del RUC.
+
+    Returns:
+        str: Un RUC natural de 13 dígitos.
+    """
+    cedula = generate_valid_ec_cedula(province_code)
+    return f"{cedula}001"
+
+
+def generate_valid_ec_ruc_empresa(province_code: int = 17) -> str:
+    """
+    Genera un RUC de empresa ecuatoriana con formato estructural válido.
+
+    Args:
+        province_code (int, optional): Código de provincia para la base del RUC.
+
+    Returns:
+        str: Un RUC de empresa de 13 dígitos que conserva el sufijo 001.
+    """
+    if province_code < 1 or province_code > 24:
+        raise ValueError("province_code must be between 1 and 24")
+
+    third_digit = random.choice([6, 9])
+    body = random.randint(0, 9_999_999)
+    first_ten = f"{province_code:02d}{third_digit}{body:07d}"
+    return f"{first_ten}001"

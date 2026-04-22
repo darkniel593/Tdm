@@ -32,13 +32,15 @@ La solución cubre los siguientes puntos del ejercicio 1:
 Actualmente se implementan los siguientes tipos:
 
 - Cédula ecuatoriana (`cedula_ec`)
+- RUC natural (`ruc_natural`)
+- RUC de empresa (`ruc_empresa`)
 - Teléfono móvil ecuatoriano (`telefono_ec`)
 - Correo electrónico (`email`)
 
 ## 5. Enfoque funcional
 
 ### 5.1 Escaneo
-Cada archivo CSV de entrada es escaneado columna por columna. Para cada columna, el motor calcula una probabilidad de pertenencia a uno de los tipos sensibles soportados.
+Cada archivo CSV de entrada es escaneado columna por columna. Para cada columna, el motor calcula una probabilidad de pertenencia a uno de los tipos sensibles soportados usando un muestreo configurable.
 
 ### 5.2 Anonimización por umbral
 Una columna se anonimiza cuando su score es mayor o igual al umbral configurable.  
@@ -64,14 +66,18 @@ Las columnas que representan el mismo atributo lógico del negocio se agrupan ba
 
 Ejemplo:
 
-- `clientes.csv.cedula`
-- `facturas.csv.cedula_cliente`
+- `clientes.csv.documento_identidad`
+- `facturas.csv.documento_identidad`
 
 Ambas pertenecen al mismo scope, por lo que producen el mismo valor anonimizado para el mismo dato original.
 
 ### 5.5 Manejo de columnas mixtas
 La columna `notificaciones.csv.destino` puede almacenar correo o teléfono según el canal de notificación.  
 Por ello se trata como una columna mixta y se anonimiza valor por valor, detectando el tipo sensible real antes de aplicar la transformación.
+
+### 5.6 Muestreo
+El parámetro `sample_size` controla cuántos valores por columna se evalúan durante el escaneo.  
+Cuando la columna tiene más registros que el tamaño de muestra, se toma una muestra determinista para mantener reproducibilidad.
 
 ## 6. Estructura del proyecto
 
@@ -80,11 +86,13 @@ tdm_anonymization/
 │
 ├── app/
 ├── config/
+├── docs/
 ├── data/
 │   ├── input/
 │   └── output/
 ├── logs/
 ├── requirements.txt
+├── tests/
 └── README.md
 ```
 
@@ -133,36 +141,40 @@ El proceso genera los siguientes artefactos en `data/output/`:
 - `transformation_audit.csv`
 - `execution_metrics.json`
 
-## 10. Logging
+## 10. Documentacion de soporte
+Se incluyen entregables de referencia en:
+
+- `docs/arquitectura.md`
+- `docs/presentacion.md`
+
+## 11. Logging
 Se generan logs estructurados en:
 
 - `logs/tdm.log`
 
-## 11. Buenas prácticas implementadas
+## 12. Buenas prácticas implementadas
 - configuración externa mediante YAML,
 - separación por módulos,
 - logging estructurado,
+- muestreo configurable,
 - umbral configurable,
 - reproducibilidad por semilla,
 - correlación preservada por grupos de scope,
 - tratamiento especial para columnas mixtas,
 - artefactos de auditoría y métricas.
 
-## 12. Limitaciones actuales
+## 13. Limitaciones actuales
 - La implementación actual se enfoca en entrada por CSV.
-- La detección está limitada a tres tipos sensibles.
 - No existe todavía integración con catálogos de metadatos externos.
 - No se incluye interfaz gráfica.
-- La evidencia de performance es básica.
+- La evidencia de performance es básica y corresponde al dataset de ejemplo.
 
-## 13. Mejoras futuras sugeridas
-- Agregar detección de RUC natural y jurídico.
+## 14. Mejoras futuras sugeridas
 - Persistir metadatos técnicos de linaje.
-- Incorporar pruebas unitarias y benchmarking más amplio.
 - Soportar fuentes relacionales como PostgreSQL o SQLite.
 - Exportar reportes en HTML o PDF.
 
-## 14. Resultado alcanzado
+## 15. Resultado alcanzado
 La solución implementa un componente funcional de TDM que:
 
 - escanea columnas de datasets relacionales,

@@ -1,11 +1,11 @@
-customer_id,nombre,apellido,cedula,telefono,email,direccion
-CUS001,Luis,Perez,2422567871,0932181960,luis.perez@testmail.com,Av Amazonas y Naciones Unidas
-CUS002,Pedro,Perez,1817508003,0986379402,pedro.perez@testmail.com,Av Colon y Reina Victoria
-CUS003,Carla,Morales,1100972510,0961559407,carla.morales@testmail.com,Av Patria y 10 de Agosto
-CUS004,Sofia,Gomez,1828696938,0995931034,sofia.gomez@testmail.com,Av Amazonas y Naciones Unidas
-CUS005,Luis,Mendoza,0936665637,0952553419,luis.mendoza@testmail.com,Av 6 de Diciembre y Eloy Alfaro
-CUS006,Pedro,Romero,1532830609,0983503056,pedro.romero@testmail.com,Calle Loja y Guayaquil
-CUS007,Jorge,Morales,2134148507,0972423884,jorge.morales@testmail.com,Av Patria y 10 de Agosto
-CUS008,Sofia,Vera,0815342779,0971012269,sofia.vera@testmail.com,Av Amazonas y Naciones Unidas
-CUS009,Daniel,Lopez,1807133283,0918451462,daniel.lopez@testmail.com,Av Colon y Reina Victoria
-CUS010,Maria,Romero,1709128043,0948932528,maria.romero@testmail.com,Av Patria y 10 de Agosto
+customer_id,nombre,apellido,documento_identidad,telefono,email,direccion
+CUS001,Luis,Perez,0102292588,0943321819,luis.perez@testmail.com,Av Colon y Reina Victoria
+CUS002,Ana,Morales,0912257722001,0986379402,ana.morales@testmail.com,Av Colon y Reina Victoria
+CUS003,Jorge,Gomez,0491322047001,0916155940,jorge.gomez@testmail.com,Av Colon y Reina Victoria
+CUS004,Jorge,Morales,2121705558001,0910341316,jorge.morales@testmail.com,Calle Loja y Guayaquil
+CUS005,Pedro,Lopez,2365440561001,0919283276,pedro.lopez@testmail.com,Calle Loja y Guayaquil
+CUS006,Ana,Morales,1697698256001,0905641395,ana.morales@testmail.com,Av 6 de Diciembre y Eloy Alfaro
+CUS007,Carla,Morales,1730953252,0988496965,carla.morales@testmail.com,Av 6 de Diciembre y Eloy Alfaro
+CUS008,Luis,Romero,1807133283001,0926916697,luis.romero@testmail.com,Av Patria y 10 de Agosto
+CUS009,Maria,Vera,0498517169001,0914627048,maria.vera@testmail.com,Av 6 de Diciembre y Eloy Alfaro
+CUS010,Carla,Vera,1010607388001,0928809570,carla.vera@testmail.com,Av Amazonas y Naciones Unidas

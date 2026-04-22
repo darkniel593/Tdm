@@ -58,13 +58,17 @@ def main() -> None:
             continue
 
         logger.info(f"Escaneando archivo: {file_path}")
-        scan_results = scan_file(str(file_path))
+        scan_results = scan_file(
+            file_path=str(file_path),
+            sample_size=settings.sample_size,
+            sensitive_types=settings.sensitive_types,
+        )
 
         for row in scan_results:
             row["threshold"] = settings.threshold
             row["should_anonymize"] = row["score"] >= settings.threshold
 
-            if row["detected_type"] != "unknown":
+            if row["detected_type"] != "unknown" and row["score"] >= settings.threshold:
                 total_sensitive_columns_detected += 1
 
         total_tables_processed += 1

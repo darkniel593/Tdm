@@ -8,6 +8,8 @@ log_path: "logs/tdm.log"
 
 sensitive_types:
   - cedula_ec
+  - ruc_natural
+  - ruc_empresa
   - email
   - telefono_ec
 
@@ -17,9 +19,9 @@ tables:
   - notificaciones.csv
 
 correlation_groups:
-  cedula_cliente_group:
-    - "clientes.csv.cedula"
-    - "facturas.csv.cedula_cliente"
+  documento_identidad_group:
+    - "clientes.csv.documento_identidad"
+    - "facturas.csv.documento_identidad"
 
   email_group:
     - "clientes.csv.email"

@@ -10,7 +10,100 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-import yaml
+
+try:
+    import yaml
+except ImportError:  # pragma: no cover - fallback de infraestructura
+    yaml = None
+
+
+def _fallback_safe_load(raw_text: str) -> dict:
+    """
+    Carga una configuracion YAML simple sin depender de PyYAML.
+
+    Args:
+        raw_text (str): Contenido del archivo de configuracion.
+
+    Returns:
+        dict: Estructura de configuracion parseada.
+    """
+    result: dict[str, object] = {}
+    current_key: str | None = None
+    current_list_key: str | None = None
+    current_dict_key: str | None = None
+
+    lines = raw_text.splitlines()
+    for raw_line in lines:
+        line = raw_line.rstrip()
+        stripped = line.strip()
+
+        if not stripped or stripped.startswith("#"):
+            continue
+
+        if stripped.endswith(":") and not stripped.startswith("- "):
+            key = stripped[:-1].strip().strip('"')
+            current_key = key
+            current_list_key = None
+            current_dict_key = key
+            if key not in result:
+                result[key] = {}
+            continue
+
+        if stripped.startswith("- "):
+            value = stripped[2:].strip().strip('"')
+            if current_dict_key is not None and isinstance(result.get(current_dict_key), dict):
+                nested = result[current_dict_key]
+                if current_list_key is None:
+                    current_list_key = "__list__"
+                    nested[current_list_key] = []
+                nested[current_list_key].append(value)
+            elif current_key is not None:
+                result.setdefault(current_key, [])
+                cast_list = result[current_key]
+                if isinstance(cast_list, list):
+                    cast_list.append(value)
+            continue
+
+        if ":" in stripped:
+            key, value = stripped.split(":", 1)
+            key = key.strip().strip('"')
+            value = value.strip()
+
+            if value == "":
+                result[key] = {}
+                current_dict_key = key
+                current_list_key = None
+                current_key = key
+                continue
+
+            if value.startswith('"') and value.endswith('"'):
+                parsed_value: object = value[1:-1]
+            elif value.lower() in {"true", "false"}:
+                parsed_value = value.lower() == "true"
+            elif value.replace(".", "", 1).isdigit():
+                parsed_value = float(value) if "." in value else int(value)
+            else:
+                parsed_value = value
+
+            if current_dict_key is not None and isinstance(result.get(current_dict_key), dict) and key != current_dict_key:
+                nested = result[current_dict_key]
+                nested[key] = parsed_value
+            else:
+                result[key] = parsed_value
+
+    def normalize(value: object) -> object:
+        if isinstance(value, dict):
+            normalized: dict[str, object] = {}
+            for nested_key, nested_value in value.items():
+                if nested_key == "__list__":
+                    return nested_value
+                normalized[nested_key] = normalize(nested_value)
+            return normalized
+        if isinstance(value, list):
+            return [normalize(item) for item in value]
+        return value
+
+    return {key: normalize(value) for key, value in result.items()}
 
 
 @dataclass
@@ -67,7 +160,12 @@ def load_settings(config_file: str = "config/settings.yaml") -> Settings:
         raise FileNotFoundError(f"Archivo de configuración no encontrado: {config_file}")
 
     with config_path.open("r", encoding="utf-8") as f:
-        data = yaml.safe_load(f)
+        raw_text = f.read()
+
+    if yaml is not None:
+        data = yaml.safe_load(raw_text)
+    else:
+        data = _fallback_safe_load(raw_text)
 
     return Settings(
         project_name=data["project_name"],
