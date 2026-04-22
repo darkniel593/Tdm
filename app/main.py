@@ -80,6 +80,7 @@ def main() -> None:
             anonymizer=anonymizer,
             scope_map=scope_map,
             mixed_columns=settings.mixed_columns,
+            mixed_column_type_scopes=settings.mixed_column_type_scopes,
         )
 
         original_df = pd.read_csv(input_file, dtype=str, keep_default_na=False)

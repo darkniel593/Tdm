@@ -3,7 +3,7 @@ Módulo encargado de la transformación y anonimización de tablas de datos.
 
 Este módulo aplica las reglas de anonimización basadas en los resultados del escaneo previo,
 gestionando grupos de correlación para mantener la integridad referencial y detectando
-tipos de datos en columnas mixtas.
+tipos de datos en columnas mixtas de forma dinámica.
 """
 from __future__ import annotations
 
@@ -72,20 +72,24 @@ def anonymize_table(
     anonymizer: DeterministicAnonymizer,
     scope_map: dict[str, str],
     mixed_columns: list[str],
+    mixed_column_type_scopes: dict[str, dict[str, str]],
 ) -> pd.DataFrame:
     """
     Anonimiza un archivo CSV basándose en el reporte de escaneo y los ámbitos configurados.
 
-    Lee el archivo, identifica las columnas que superan el umbral de sensibilidad o que 
-    están marcadas como mixtas, y aplica la transformación determinística correspondiente.
+    Lee el archivo e identifica las columnas sensibles. Las columnas marcadas como mixtas 
+    se procesan celda por celda detectando su tipo y aplicando el ámbito de correlación 
+    específico definido en la configuración.
 
     Args:
         file_path (str): Ruta al archivo CSV original.
         scan_report (pd.DataFrame): Dataframe con los resultados del escaneo de sensibilidad.
         threshold (float): Umbral de sensibilidad para decidir si se anonimiza una columna.
         anonymizer (DeterministicAnonymizer): Instancia del anonimizador a utilizar.
-        scope_map (dict[str, str]): Mapa de columnas a grupos de correlación.
-        mixed_columns (list[str]): Listado de columnas marcadas para evaluación valor por valor.
+        scope_map (dict[str, str]): Mapa de columnas a grupos de correlación generales.
+        mixed_columns (list[str]): Listado de columnas marcadas para evaluación mixta.
+        mixed_column_type_scopes (dict[str, dict[str, str]]): Configuración de ámbitos 
+            específicos por tipo de dato para las columnas mixtas.
 
     Returns:
         pd.DataFrame: Un dataframe de pandas con los datos anonimizados.
@@ -106,13 +110,17 @@ def anonymize_table(
 
         # Las columnas mixtas se evalúan valor por valor
         if fq_column in mixed_columns:
-            scope = scope_map.get(fq_column, fq_column)
+            type_scope_cfg = mixed_column_type_scopes.get(fq_column, {})
 
-            df[column] = df[column].apply(
-                lambda v: anonymizer.anonymize_value(v, detect_value_type(v), scope)
-                if detect_value_type(v) is not None
-                else v
-            )
+            def transform_mixed_value(v: str) -> str:
+                value_type = detect_value_type(v)
+                if value_type is None:
+                    return v
+
+                scope = type_scope_cfg.get(value_type, fq_column)
+                return anonymizer.anonymize_value(v, value_type, scope)
+
+            df[column] = df[column].apply(transform_mixed_value)
             continue
 
         if detected_type == "unknown" or score < threshold:

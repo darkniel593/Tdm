@@ -29,3 +29,8 @@ correlation_groups:
 
 mixed_columns:
   - "notificaciones.csv.destino"
+
+mixed_column_type_scopes:
+  "notificaciones.csv.destino":
+    email: "email_group"
+    telefono_ec: "telefono_group"

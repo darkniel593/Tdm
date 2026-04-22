@@ -3,7 +3,8 @@ Módulo para la carga y gestión de la configuración del proyecto.
 
 Este módulo define la estructura de la configuración a través de una clase de datos
 y proporciona la funcionalidad para cargar los valores desde un archivo YAML,
-incluyendo mapeos para correlación de datos y columnas de tipo mixto.
+incluyendo mapeos avanzados para correlación de datos y alcances específicos por tipo 
+en columnas mixtas.
 """
 from __future__ import annotations
 
@@ -29,8 +30,9 @@ class Settings:
         tables (list[str]): Lista de archivos (tablas) a analizar.
         correlation_groups (dict[str, list[str]]): Grupos de columnas que deben mantener 
             correlación durante la anonimización.
-        mixed_columns (list[str]): Lista de columnas que contienen tipos de datos mixtos 
-            (ej: email y teléfono en la misma columna).
+        mixed_columns (list[str]): Lista de columnas que contienen tipos de datos mixtos.
+        mixed_column_type_scopes (dict[str, dict[str, str]]): Mapeo detallado para columnas mixtas 
+            que define qué ámbito (scope) usar según el tipo de dato detectado en la celda.
     """
     project_name: str
     threshold: float
@@ -43,6 +45,7 @@ class Settings:
     tables: list[str]
     correlation_groups: dict[str, list[str]]
     mixed_columns: list[str]
+    mixed_column_type_scopes: dict[str, dict[str, str]]
 
 
 def load_settings(config_file: str = "config/settings.yaml") -> Settings:
@@ -78,4 +81,5 @@ def load_settings(config_file: str = "config/settings.yaml") -> Settings:
         tables=data["tables"],
         correlation_groups=data.get("correlation_groups", {}),
         mixed_columns=data.get("mixed_columns", []),
+        mixed_column_type_scopes=data.get("mixed_column_type_scopes", {}),
     )
