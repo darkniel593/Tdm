@@ -1,3 +1,9 @@
+"""
+Módulo para la carga y gestión de la configuración del proyecto.
+
+Este módulo define la estructura de la configuración a través de una clase de datos
+y proporciona la funcionalidad para cargar los valores desde un archivo YAML.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -7,6 +13,20 @@ import yaml
 
 @dataclass
 class Settings:
+    """
+    Representa la configuración global de la aplicación.
+    
+    Attributes:
+        project_name (str): El nombre del proyecto.
+        threshold (float): Umbral mínimo de coincidencia para considerar un dato como sensible.
+        sample_size (int): Tamaño de la muestra a evaluar (en caso de utilizar muestreo).
+        seed_secret (str): Semilla secreta utilizada para procesos de anonimización.
+        input_path (str): Ruta del directorio de los archivos de entrada.
+        output_path (str): Ruta del directorio donde se guardarán los resultados.
+        log_path (str): Ruta del archivo donde se guardarán los registros (logs).
+        sensitive_types (list[str]): Lista de tipos de datos sensibles a detectar.
+        tables (list[str]): Lista de archivos (tablas) a analizar.
+    """
     project_name: str
     threshold: float
     sample_size: int
@@ -20,11 +40,21 @@ class Settings:
 
 def load_settings(config_file: str = "config/settings.yaml") -> Settings:
     """
-    Load application settings from a YAML file.
+    Carga la configuración de la aplicación desde un archivo YAML.
+
+    Args:
+        config_file (str, optional): Ruta relativa o absoluta al archivo YAML de 
+            configuración. Por defecto es "config/settings.yaml".
+
+    Returns:
+        Settings: Una instancia de la clase Settings poblada con los datos del archivo.
+
+    Raises:
+        FileNotFoundError: Si el archivo de configuración especificado no existe.
     """
     config_path = Path(config_file)
     if not config_path.exists():
-        raise FileNotFoundError(f"Configuration file not found: {config_file}")
+        raise FileNotFoundError(f"Archivo de configuración no encontrado: {config_file}")
 
     with config_path.open("r", encoding="utf-8") as f:
         data = yaml.safe_load(f)

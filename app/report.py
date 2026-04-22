@@ -1,3 +1,9 @@
+"""
+Módulo responsable de la generación de reportes.
+
+Proporciona las funcionalidades necesarias para transformar los resultados del escaneo
+de datos a formatos de reporte legibles y estructurados, como archivos CSV.
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -6,7 +12,14 @@ import pandas as pd
 
 def save_scan_report(results: list[dict], output_file: str) -> None:
     """
-    Save scan results into a CSV report.
+    Guarda los resultados del escaneo de sensibilidad en un archivo de texto plano (CSV).
+
+    Asegura además que el directorio destino exista previo a la creación del archivo.
+
+    Args:
+        results (list[dict]): Lista de diccionarios con el detalle del escaneo 
+            por cada columna y tabla.
+        output_file (str): Ruta completa al archivo CSV de reporte de salida.
     """
     Path(output_file).parent.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(results)
