@@ -30,9 +30,21 @@ correlation_groups:
     - "clientes.csv.telefono"
 
 mixed_columns:
+  - "clientes.csv.documento_identidad"
+  - "facturas.csv.documento_identidad"
   - "notificaciones.csv.destino"
 
 mixed_column_type_scopes:
+  "clientes.csv.documento_identidad":
+    cedula_ec: "documento_identidad_group"
+    ruc_natural: "documento_identidad_group"
+    ruc_empresa: "documento_identidad_group"
+
+  "facturas.csv.documento_identidad":
+    cedula_ec: "documento_identidad_group"
+    ruc_natural: "documento_identidad_group"
+    ruc_empresa: "documento_identidad_group"
+
   "notificaciones.csv.destino":
     email: "email_group"
     telefono_ec: "telefono_group"

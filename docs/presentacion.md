@@ -5,9 +5,11 @@ La solucion implementa un componente de Test Data Management para ambientes no p
 
 ## Mensaje tecnico
 - Escaneo por columna con muestreo configurable.
-- Deteccion de cédula, RUC natural, RUC empresa, telefono y correo.
+- Deteccion de cédula, RUC natural, RUC de empresa, telefono y correo.
 - Anonimizacion deterministica basada en semilla, scope y valor original.
 - Preservacion de formato y trazabilidad completa.
+- `documento_identidad` se trata como un atributo compartido y mixto entre clientes y facturas.
+- La configuracion admite ambientes `dev` y `prod`, o una ruta explicita mediante `TDM_CONFIG_FILE`.
 
 ## Evidencia entregable
 - Configuracion: `config/settings.yaml`

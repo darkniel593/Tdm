@@ -2,13 +2,13 @@ table,column,detected_type,score,threshold,should_anonymize,scope_applied,strate
 clientes.csv,customer_id,unknown,0.0,0.9,False,,skipped,10,0
 clientes.csv,nombre,unknown,0.0,0.9,False,,skipped,10,0
 clientes.csv,apellido,unknown,0.0,0.9,False,,skipped,10,0
-clientes.csv,documento_identidad,ruc_natural,0.4,0.9,False,,skipped,10,0
+clientes.csv,documento_identidad,ruc_natural,0.4,0.9,True,mixed_by_type,value_based_mixed_column,10,10
 clientes.csv,telefono,telefono_ec,1.0,0.9,True,telefono_group,column_based_threshold,10,10
 clientes.csv,email,email,1.0,0.9,True,email_group,column_based_threshold,10,10
 clientes.csv,direccion,unknown,0.0,0.9,False,,skipped,10,0
 facturas.csv,invoice_id,unknown,0.0,0.9,False,,skipped,10,0
 facturas.csv,customer_id,unknown,0.0,0.9,False,,skipped,10,0
-facturas.csv,documento_identidad,ruc_natural,0.4,0.9,False,,skipped,10,0
+facturas.csv,documento_identidad,ruc_natural,0.4,0.9,True,mixed_by_type,value_based_mixed_column,10,10
 facturas.csv,monto,unknown,0.0,0.9,False,,skipped,10,0
 facturas.csv,fecha_factura,unknown,0.0,0.9,False,,skipped,10,0
 notificaciones.csv,notification_id,unknown,0.0,0.9,False,,skipped,10,0

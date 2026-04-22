@@ -66,9 +66,13 @@ def main() -> None:
 
         for row in scan_results:
             row["threshold"] = settings.threshold
-            row["should_anonymize"] = row["score"] >= settings.threshold
+            fq_column = f"{row['table']}.{row['column']}"
+            row["should_anonymize"] = (
+                row["score"] >= settings.threshold
+                or fq_column in settings.mixed_columns
+            )
 
-            if row["detected_type"] != "unknown" and row["score"] >= settings.threshold:
+            if row["detected_type"] != "unknown" and row["should_anonymize"]:
                 total_sensitive_columns_detected += 1
 
         total_tables_processed += 1

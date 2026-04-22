@@ -1,9 +1,11 @@
 import csv
+import os
 import tempfile
 import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+import textwrap
 
 import pandas as pd
 
@@ -12,6 +14,7 @@ from app.main import main as run_main
 from app.scanner import scan_file
 from app.transform import anonymize_table, build_column_scope_map
 from app.anonymizer import DeterministicAnonymizer
+from app.config import load_settings
 
 
 def _write_csv(path: Path, rows: list[dict[str, str]]) -> None:
@@ -49,6 +52,40 @@ class FlowTests(unittest.TestCase):
             self.assertEqual(observed_lengths[0], 10)
             self.assertEqual(results[0]["detected_type"], "email")
             self.assertEqual(results[0]["score"], 1.0)
+
+    def test_load_settings_resolves_config_file_environment(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            config_path = Path(tmpdir) / "custom-settings.yaml"
+            config_path.write_text(
+                textwrap.dedent(
+                    """
+                    project_name: "custom_project"
+                    threshold: 0.88
+                    sample_size: 12
+                    seed_secret: "custom_secret"
+                    input_path: "data/custom-input"
+                    output_path: "data/custom-output"
+                    log_path: "logs/custom.log"
+                    sensitive_types:
+                      - cedula_ec
+                      - email
+                    tables:
+                      - clientes.csv
+                    correlation_groups: {}
+                    mixed_columns: []
+                    mixed_column_type_scopes: {}
+                    """
+                ).strip(),
+                encoding="utf-8",
+            )
+
+            with patch.dict(os.environ, {"TDM_CONFIG_FILE": str(config_path)}, clear=False):
+                settings = load_settings()
+
+            self.assertEqual(settings.project_name, "custom_project")
+            self.assertEqual(settings.threshold, 0.88)
+            self.assertEqual(settings.sample_size, 12)
+            self.assertEqual(settings.input_path, "data/custom-input")
 
     def test_anonymize_table_preserves_correlation_and_mixed_values(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -249,8 +286,22 @@ class FlowTests(unittest.TestCase):
                         "facturas.csv.documento_identidad",
                     ]
                 },
-                mixed_columns=["notificaciones.csv.destino"],
+                mixed_columns=[
+                    "clientes.csv.documento_identidad",
+                    "facturas.csv.documento_identidad",
+                    "notificaciones.csv.destino",
+                ],
                 mixed_column_type_scopes={
+                    "clientes.csv.documento_identidad": {
+                        "cedula_ec": "documento_group",
+                        "ruc_natural": "documento_group",
+                        "ruc_empresa": "documento_group",
+                    },
+                    "facturas.csv.documento_identidad": {
+                        "cedula_ec": "documento_group",
+                        "ruc_natural": "documento_group",
+                        "ruc_empresa": "documento_group",
+                    },
                     "notificaciones.csv.destino": {
                         "email": "email_group",
                         "telefono_ec": "telefono_group",

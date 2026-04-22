@@ -1,0 +1,50 @@
+project_name: "tdm_anonymization"
+threshold: 0.95
+sample_size: 250
+seed_secret: "TDM_SECRET_2026"
+input_path: "data/input"
+output_path: "data/output/prod"
+log_path: "logs/tdm-prod.log"
+
+sensitive_types:
+  - cedula_ec
+  - ruc_natural
+  - ruc_empresa
+  - email
+  - telefono_ec
+
+tables:
+  - clientes.csv
+  - facturas.csv
+  - notificaciones.csv
+
+correlation_groups:
+  documento_identidad_group:
+    - "clientes.csv.documento_identidad"
+    - "facturas.csv.documento_identidad"
+
+  email_group:
+    - "clientes.csv.email"
+
+  telefono_group:
+    - "clientes.csv.telefono"
+
+mixed_columns:
+  - "clientes.csv.documento_identidad"
+  - "facturas.csv.documento_identidad"
+  - "notificaciones.csv.destino"
+
+mixed_column_type_scopes:
+  "clientes.csv.documento_identidad":
+    cedula_ec: "documento_identidad_group"
+    ruc_natural: "documento_identidad_group"
+    ruc_empresa: "documento_identidad_group"
+
+  "facturas.csv.documento_identidad":
+    cedula_ec: "documento_identidad_group"
+    ruc_natural: "documento_identidad_group"
+    ruc_empresa: "documento_identidad_group"
+
+  "notificaciones.csv.destino":
+    email: "email_group"
+    telefono_ec: "telefono_group"

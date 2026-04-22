@@ -72,8 +72,9 @@ Ejemplo:
 Ambas pertenecen al mismo scope, por lo que producen el mismo valor anonimizado para el mismo dato original.
 
 ### 5.5 Manejo de columnas mixtas
-La columna `notificaciones.csv.destino` puede almacenar correo o teléfono según el canal de notificación.  
-Por ello se trata como una columna mixta y se anonimiza valor por valor, detectando el tipo sensible real antes de aplicar la transformación.
+Las columnas `clientes.csv.documento_identidad` y `facturas.csv.documento_identidad` pueden almacenar cédula, RUC natural o RUC de empresa según el cliente.  
+Por ello se tratan como columnas mixtas y se anonimiza valor por valor, detectando el tipo sensible real antes de aplicar la transformación.  
+La columna `notificaciones.csv.destino` también se trata como mixta porque puede almacenar correo o teléfono según el canal de notificación.
 
 ### 5.6 Muestreo
 El parámetro `sample_size` controla cuántos valores por columna se evalúan durante el escaneo.  
@@ -117,6 +118,30 @@ source .venv/bin/activate
 ### 7.3 Instalar dependencias
 ```bash
 pip install -r requirements.txt
+```
+
+## 7.4 Configuración por ambiente
+La aplicación resuelve la configuración según la siguiente prioridad:
+
+1. `TDM_CONFIG_FILE` si se define con una ruta explícita.
+2. `TDM_ENV` si se define como `dev` o `prod`.
+3. `config/settings.yaml` como respaldo.
+
+Ejemplos:
+
+```bash
+export TDM_ENV=dev
+python -m app.main
+```
+
+```bash
+export TDM_ENV=prod
+python -m app.main
+```
+
+```bash
+export TDM_CONFIG_FILE=config/settings.prod.yaml
+python -m app.main
 ```
 
 ## 8. Ejecución

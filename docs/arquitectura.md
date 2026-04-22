@@ -34,5 +34,7 @@ flowchart TD
 ## Consideraciones
 - La correlacion se preserva mediante `scope`.
 - En el ejemplo funcional, `documento_identidad` se comparte entre clientes y facturas para representar el mismo atributo logico.
+- `documento_identidad` se trata como una columna mixta porque puede contener cédula, RUC natural o RUC de empresa.
+- La configuracion se resuelve por ambiente con `TDM_ENV` o `TDM_CONFIG_FILE`.
 - El proceso es reproducible gracias a `seed_secret`.
 - El escaneo usa `sample_size` para limitar el costo por columna.

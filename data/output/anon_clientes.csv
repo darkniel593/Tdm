@@ -1,11 +1,11 @@
 customer_id,nombre,apellido,documento_identidad,telefono,email,direccion
-CUS001,Luis,Perez,0102292588,0965435506,user_c46ea34da7@example.test,Av Colon y Reina Victoria
-CUS002,Ana,Morales,0912257722001,0914286213,user_a3b350350b@example.test,Av Colon y Reina Victoria
-CUS003,Jorge,Gomez,0491322047001,0935545349,user_d2e555a960@example.test,Av Colon y Reina Victoria
-CUS004,Jorge,Morales,2121705558001,0920276201,user_aeda0d8748@example.test,Calle Loja y Guayaquil
-CUS005,Pedro,Lopez,2365440561001,0975847024,user_9b67ddfa57@example.test,Calle Loja y Guayaquil
-CUS006,Ana,Morales,1697698256001,0905471359,user_a3b350350b@example.test,Av 6 de Diciembre y Eloy Alfaro
-CUS007,Carla,Morales,1730953252,0975321751,user_323419920f@example.test,Av 6 de Diciembre y Eloy Alfaro
-CUS008,Luis,Romero,1807133283001,0998381313,user_212b20361a@example.test,Av Patria y 10 de Agosto
-CUS009,Maria,Vera,0498517169001,0938146897,user_b4c71b9291@example.test,Av 6 de Diciembre y Eloy Alfaro
-CUS010,Carla,Vera,1010607388001,0927915404,user_c6d3b891be@example.test,Av Amazonas y Naciones Unidas
+CUS001,Luis,Perez,0442677985,0965435506,user_c46ea34da7@example.test,Av Colon y Reina Victoria
+CUS002,Ana,Morales,2047559071001,0914286213,user_a3b350350b@example.test,Av Colon y Reina Victoria
+CUS003,Jorge,Gomez,0792359742001,0935545349,user_d2e555a960@example.test,Av Colon y Reina Victoria
+CUS004,Jorge,Morales,2414724456001,0920276201,user_aeda0d8748@example.test,Calle Loja y Guayaquil
+CUS005,Pedro,Lopez,2369652071001,0975847024,user_9b67ddfa57@example.test,Calle Loja y Guayaquil
+CUS006,Ana,Morales,0369849139001,0905471359,user_a3b350350b@example.test,Av 6 de Diciembre y Eloy Alfaro
+CUS007,Carla,Morales,2212846246,0975321751,user_323419920f@example.test,Av 6 de Diciembre y Eloy Alfaro
+CUS008,Luis,Romero,0548947886001,0998381313,user_212b20361a@example.test,Av Patria y 10 de Agosto
+CUS009,Maria,Vera,0495611096001,0938146897,user_b4c71b9291@example.test,Av 6 de Diciembre y Eloy Alfaro
+CUS010,Carla,Vera,2326510068001,0927915404,user_c6d3b891be@example.test,Av Amazonas y Naciones Unidas

@@ -9,6 +9,7 @@ en columnas mixtas.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 from pathlib import Path
 
 try:
@@ -141,13 +142,44 @@ class Settings:
     mixed_column_type_scopes: dict[str, dict[str, str]]
 
 
-def load_settings(config_file: str = "config/settings.yaml") -> Settings:
+def _resolve_config_path(config_file: str | None = None) -> Path:
+    """
+    Resuelve la ruta de configuracion segun archivo explicito o ambiente.
+
+    Prioridad:
+    1. Argumento `config_file`.
+    2. Variable de entorno `TDM_CONFIG_FILE`.
+    3. Variable de entorno `TDM_ENV` con valor `dev` o `prod`.
+    4. Archivo base `config/settings.yaml`.
+
+    Args:
+        config_file (str | None): Ruta explicita de configuracion.
+
+    Returns:
+        Path: Ruta final del archivo de configuracion.
+    """
+    if config_file:
+        return Path(config_file)
+
+    env_config = os.getenv("TDM_CONFIG_FILE")
+    if env_config:
+        return Path(env_config)
+
+    env_name = os.getenv("TDM_ENV", "dev").strip().lower()
+    env_specific_path = Path(f"config/settings.{env_name}.yaml")
+    if env_specific_path.exists():
+        return env_specific_path
+
+    return Path("config/settings.yaml")
+
+
+def load_settings(config_file: str | None = None) -> Settings:
     """
     Carga la configuración de la aplicación desde un archivo YAML.
 
     Args:
-        config_file (str, optional): Ruta relativa o absoluta al archivo YAML de 
-            configuración. Por defecto es "config/settings.yaml".
+        config_file (str | None, optional): Ruta relativa o absoluta al archivo YAML de
+            configuración. Si no se provee, la selección se hace por ambiente.
 
     Returns:
         Settings: Una instancia de la clase Settings poblada con los datos del archivo.
@@ -155,9 +187,9 @@ def load_settings(config_file: str = "config/settings.yaml") -> Settings:
     Raises:
         FileNotFoundError: Si el archivo de configuración especificado no existe.
     """
-    config_path = Path(config_file)
+    config_path = _resolve_config_path(config_file)
     if not config_path.exists():
-        raise FileNotFoundError(f"Archivo de configuración no encontrado: {config_file}")
+        raise FileNotFoundError(f"Archivo de configuración no encontrado: {config_path}")
 
     with config_path.open("r", encoding="utf-8") as f:
         raw_text = f.read()

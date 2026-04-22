@@ -26,7 +26,7 @@ def build_column_scope_map(correlation_groups: dict[str, list[str]]) -> dict[str
     Construye un mapa de nombres de columnas totalmente calificados hacia su ámbito de correlación.
 
     Este mapa permite identificar qué columnas deben compartir el mismo valor anonimizado 
-    para el mismo dato original (ej: cedula_cliente en dos tablas distintas).
+    para el mismo dato original (ej: documento_identidad en dos tablas distintas).
 
     Args:
         correlation_groups (dict[str, list[str]]): Diccionario donde la llave es el nombre 
