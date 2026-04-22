@@ -2,8 +2,8 @@
 Módulo encargado de la transformación y anonimización de tablas de datos.
 
 Este módulo aplica las reglas de anonimización basadas en los resultados del escaneo previo,
-gestionando grupos de correlación para mantener la integridad referencial y detectando
-tipos de datos en columnas mixtas de forma dinámica.
+gestionando grupos de correlación para mantener la integridad referencial y generando 
+automáticamente registros de auditoría detallados sobre las filas cambiadas.
 """
 from __future__ import annotations
 
@@ -73,31 +73,35 @@ def anonymize_table(
     scope_map: dict[str, str],
     mixed_columns: list[str],
     mixed_column_type_scopes: dict[str, dict[str, str]],
-) -> pd.DataFrame:
+) -> tuple[pd.DataFrame, list[dict]]:
     """
-    Anonimiza un archivo CSV basándose en el reporte de escaneo y los ámbitos configurados.
+    Anonimiza un archivo CSV basándose en el reporte de escaneo y genera auditoría de cambios.
 
-    Lee el archivo e identifica las columnas sensibles. Las columnas marcadas como mixtas 
-    se procesan celda por celda detectando su tipo y aplicando el ámbito de correlación 
-    específico definido en la configuración.
+    Lee el archivo original, identifica las columnas sensibles y aplica la transformación.
+    Diferencia entre columnas normales (basadas en umbral) y mixtas (celda por celda).
+    Calcula además la cantidad de filas modificadas por cada columna procesada.
 
     Args:
         file_path (str): Ruta al archivo CSV original.
         scan_report (pd.DataFrame): Dataframe con los resultados del escaneo de sensibilidad.
         threshold (float): Umbral de sensibilidad para decidir si se anonimiza una columna.
         anonymizer (DeterministicAnonymizer): Instancia del anonimizador a utilizar.
-        scope_map (dict[str, str]): Mapa de columnas a grupos de correlación generales.
+        scope_map (dict[str, str]): Mapa de columnas a grupos de correlación globales.
         mixed_columns (list[str]): Listado de columnas marcadas para evaluación mixta.
         mixed_column_type_scopes (dict[str, dict[str, str]]): Configuración de ámbitos 
             específicos por tipo de dato para las columnas mixtas.
 
     Returns:
-        pd.DataFrame: Un dataframe de pandas con los datos anonimizados.
+        tuple[pd.DataFrame, list[dict]]: Una tupla que contiene:
+            - El dataframe de pandas con los datos anonimizados.
+            - Una lista de diccionarios con los registros de auditoría por columna.
     """
     df = pd.read_csv(file_path, dtype=str, keep_default_na=False)
+    original_df = df.copy()
     table_name = Path(file_path).name
 
     table_scan = scan_report[scan_report["table"] == table_name]
+    audit_rows: list[dict] = []
 
     for _, row in table_scan.iterrows():
         column = row["column"]
@@ -107,6 +111,11 @@ def anonymize_table(
 
         if column not in df.columns:
             continue
+
+        rows_total = len(df)
+        rows_changed = 0
+        scope_used = None
+        strategy = None
 
         # Las columnas mixtas se evalúan valor por valor
         if fq_column in mixed_columns:
@@ -121,15 +130,65 @@ def anonymize_table(
                 return anonymizer.anonymize_value(v, value_type, scope)
 
             df[column] = df[column].apply(transform_mixed_value)
+            rows_changed = int((original_df[column] != df[column]).sum())
+            scope_used = "mixed_by_type"
+            strategy = "value_based_mixed_column"
+
+            audit_rows.append(
+                {
+                    "table": table_name,
+                    "column": column,
+                    "detected_type": detected_type,
+                    "score": score,
+                    "threshold": threshold,
+                    "should_anonymize": True,
+                    "scope_applied": scope_used,
+                    "strategy": strategy,
+                    "rows_total": rows_total,
+                    "rows_changed": rows_changed,
+                }
+            )
             continue
 
         if detected_type == "unknown" or score < threshold:
+            audit_rows.append(
+                {
+                    "table": table_name,
+                    "column": column,
+                    "detected_type": detected_type,
+                    "score": score,
+                    "threshold": threshold,
+                    "should_anonymize": False,
+                    "scope_applied": "",
+                    "strategy": "skipped",
+                    "rows_total": rows_total,
+                    "rows_changed": 0,
+                }
+            )
             continue
 
-        scope = scope_map.get(fq_column, fq_column)
+        scope_used = scope_map.get(fq_column, fq_column)
+        strategy = "column_based_threshold"
 
         df[column] = df[column].apply(
-            lambda v: anonymizer.anonymize_value(v, detected_type, scope)
+            lambda v: anonymizer.anonymize_value(v, detected_type, scope_used)
         )
 
-    return df
+        rows_changed = int((original_df[column] != df[column]).sum())
+
+        audit_rows.append(
+            {
+                "table": table_name,
+                "column": column,
+                "detected_type": detected_type,
+                "score": score,
+                "threshold": threshold,
+                "should_anonymize": True,
+                "scope_applied": scope_used,
+                "strategy": strategy,
+                "rows_total": rows_total,
+                "rows_changed": rows_changed,
+            }
+        )
+
+    return df, audit_rows 

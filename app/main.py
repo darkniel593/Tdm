@@ -2,19 +2,24 @@
 Punto de entrada principal de la aplicación de Test Data Management (TDM).
 
 Este módulo orquesta el flujo completo de la herramienta:
-1. Carga de configuración.
-2. Escaneo de archivos para detección de datos sensibles.
-3. Aplicación de procesos de anonimización determinística.
-4. Generación de reportes de escaneo y auditoría de transformación.
+1. Inicialización de cronómetro y configuración.
+2. Escaneo de archivos para detección de datos sensibles y recolección de estadísticas iniciales.
+3. Ejecución de la fase de anonimización determinística y auditoría de cambios.
+4. Generación de métricas finales de ejecución y reportes en CSV y JSON.
 """
 from __future__ import annotations
 
 from pathlib import Path
+import time
 import pandas as pd
 
 from app.anonymizer import DeterministicAnonymizer
 from app.config import load_settings
-from app.report import save_scan_report, save_transformation_audit
+from app.report import (
+    save_execution_metrics,
+    save_scan_report,
+    save_transformation_audit,
+)
 from app.scanner import scan_file
 from app.transform import anonymize_table, build_column_scope_map
 from app.utils import setup_logger
@@ -22,23 +27,29 @@ from app.utils import setup_logger
 
 def main() -> None:
     """
-    Ejecuta el flujo completo de detección y anonimización de datos.
+    Ejecuta el flujo completo de escaneo, anonimización y recolección de métricas.
 
-    Pasos del proceso:
-    - Inicializa los ajustes y el sistema de logs.
-    - Escanea los archivos CSV de entrada para identificar columnas sensibles basándose 
-      en un umbral (threshold) configurado.
-    - Genera un reporte detallado del escaneo.
-    - Ejecuta la fase de anonimización determinística sobre las tablas, respetando 
-      los grupos de correlación para mantener la integridad de los datos entre tablas.
-    - Compara los datos originales contra los anonimizados para generar una auditoría 
-      de filas cambiadas y guarda los archivos resultantes.
+    El proceso incluye:
+    - Seguimiento del tiempo de ejecución (latencia).
+    - Escaneo de todas las tablas configuradas para identificar columnas sensibles.
+    - Anonimización de datos aplicando estrategias basadas en umbral o por valor (mixtas).
+    - Consolidación de un registro de auditoría con el conteo de filas modificadas.
+    - Exportación de métricas globales de rendimiento y resultados en formato JSON.
     """
+    start_time = time.perf_counter()
+
     settings = load_settings()
     logger = setup_logger(settings.log_path)
 
-    all_results: list[dict] = []
+    all_scan_results: list[dict] = []
+    all_audit_rows: list[dict] = []
 
+    total_tables_processed = 0
+    total_columns_scanned = 0
+    total_sensitive_columns_detected = 0
+    total_rows_changed = 0
+
+    # Fase 1: Escaneo de sensibilidad
     for table_file in settings.tables:
         file_path = Path(settings.input_path) / table_file
 
@@ -53,18 +64,22 @@ def main() -> None:
             row["threshold"] = settings.threshold
             row["should_anonymize"] = row["score"] >= settings.threshold
 
-        all_results.extend(scan_results)
+            if row["detected_type"] != "unknown":
+                total_sensitive_columns_detected += 1
+
+        total_tables_processed += 1
+        total_columns_scanned += len(scan_results)
+        all_scan_results.extend(scan_results)
 
     output_report = Path(settings.output_path) / "scan_report.csv"
-    save_scan_report(all_results, str(output_report))
+    save_scan_report(all_scan_results, str(output_report))
     logger.info(f"Reporte de escaneo generado: {output_report}")
 
-    scan_report_df = pd.DataFrame(all_results)
+    scan_report_df = pd.DataFrame(all_scan_results)
     anonymizer = DeterministicAnonymizer(settings.seed_secret)
     scope_map = build_column_scope_map(settings.correlation_groups)
 
-    audit_rows: list[dict] = []
-
+    # Fase 2: Anonimización y Auditoría
     for table_file in settings.tables:
         input_file = Path(settings.input_path) / table_file
         output_file = Path(settings.output_path) / f"anon_{table_file}"
@@ -73,7 +88,7 @@ def main() -> None:
             continue
 
         logger.info(f"Anonimizando archivo: {input_file}")
-        anon_df = anonymize_table(
+        anon_df, audit_rows = anonymize_table(
             file_path=str(input_file),
             scan_report=scan_report_df,
             threshold=settings.threshold,
@@ -83,30 +98,41 @@ def main() -> None:
             mixed_column_type_scopes=settings.mixed_column_type_scopes,
         )
 
-        original_df = pd.read_csv(input_file, dtype=str, keep_default_na=False)
         anon_df.to_csv(output_file, index=False, encoding="utf-8")
-
-        for col in anon_df.columns:
-            if col not in original_df.columns:
-                continue
-
-            changed = int((original_df[col] != anon_df[col]).sum())
-            audit_rows.append(
-                {
-                    "table": table_file,
-                    "column": col,
-                    "changed_rows": changed,
-                    "output_file": str(output_file),
-                }
-            )
-
         logger.info(f"Archivo anonimizado generado: {output_file}")
 
+        all_audit_rows.extend(audit_rows)
+        total_rows_changed += sum(int(row["rows_changed"]) for row in audit_rows)
+
     audit_file = Path(settings.output_path) / "transformation_audit.csv"
-    save_transformation_audit(audit_rows, str(audit_file))
+    save_transformation_audit(all_audit_rows, str(audit_file))
     logger.info(f"Auditoría de transformación generada: {audit_file}")
 
+    elapsed_seconds = round(time.perf_counter() - start_time, 4)
+
+    # Consolidación de métricas de ejecución
+    metrics = {
+        "project_name": settings.project_name,
+        "tables_configured": len(settings.tables),
+        "tables_processed": total_tables_processed,
+        "columns_scanned": total_columns_scanned,
+        "sensitive_columns_detected": total_sensitive_columns_detected,
+        "rows_changed_total": total_rows_changed,
+        "threshold": settings.threshold,
+        "execution_time_seconds": elapsed_seconds,
+        "output_files": {
+            "scan_report": str(output_report),
+            "transformation_audit": str(audit_file),
+        },
+    }
+
+    metrics_file = Path(settings.output_path) / "execution_metrics.json"
+    save_execution_metrics(metrics, str(metrics_file))
+    logger.info(f"Métricas de ejecución generadas: {metrics_file}")
+
     print("Escaneo y anonimización completados con éxito.")
+    print(f"Tiempo de ejecución: {elapsed_seconds} segundos")
+    print(f"Archivo de métricas: {metrics_file}")
 
 
 if __name__ == "__main__":
