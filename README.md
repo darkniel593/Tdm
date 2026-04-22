@@ -125,7 +125,8 @@ La aplicación resuelve la configuración según la siguiente prioridad:
 
 1. `TDM_CONFIG_FILE` si se define con una ruta explícita.
 2. `TDM_ENV` si se define como `dev` o `prod`.
-3. `config/settings.yaml` como respaldo.
+3. `config/settings.dev.yaml` si no se define ninguna variable.
+4. `config/settings.yaml` como respaldo.
 
 Ejemplos:
 

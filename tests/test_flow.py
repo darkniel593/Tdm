@@ -87,6 +87,20 @@ class FlowTests(unittest.TestCase):
             self.assertEqual(settings.sample_size, 12)
             self.assertEqual(settings.input_path, "data/custom-input")
 
+    def test_load_settings_resolves_prod_environment(self) -> None:
+        with patch.dict(os.environ, {"TDM_ENV": "prod"}, clear=False):
+            settings = load_settings()
+
+        self.assertEqual(settings.output_path, "data/output/prod")
+        self.assertEqual(settings.log_path, "logs/tdm-prod.log")
+
+    def test_load_settings_defaults_to_dev_environment(self) -> None:
+        with patch.dict(os.environ, {"TDM_ENV": ""}, clear=False):
+            settings = load_settings()
+
+        self.assertEqual(settings.output_path, "data/output")
+        self.assertEqual(settings.log_path, "logs/tdm.log")
+
     def test_anonymize_table_preserves_correlation_and_mixed_values(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_path = Path(tmpdir)

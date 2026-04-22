@@ -6,7 +6,7 @@
   "sensitive_columns_detected": 5,
   "rows_changed_total": 50,
   "threshold": 0.9,
-  "execution_time_seconds": 0.2081,
+  "execution_time_seconds": 0.2752,
   "output_files": {
     "scan_report": "data/output/scan_report.csv",
     "transformation_audit": "data/output/transformation_audit.csv"
