@@ -157,6 +157,7 @@ cython_debug/
 # Archivos generados por el SO (Windows/Mac)
 .DS_Store
 .DS_Store?
+.codex
 ._*
 .Spotlight-V100
 .Trashes
