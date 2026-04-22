@@ -1,0 +1,14 @@
+{
+  "project_name": "tdm_anonymization",
+  "tables_configured": 3,
+  "tables_processed": 3,
+  "columns_scanned": 17,
+  "sensitive_columns_detected": 5,
+  "rows_changed_total": 50,
+  "threshold": 0.9,
+  "execution_time_seconds": 0.0796,
+  "output_files": {
+    "scan_report": "data\\output\\scan_report.csv",
+    "transformation_audit": "data\\output\\transformation_audit.csv"
+  }
+}
