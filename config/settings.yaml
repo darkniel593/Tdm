@@ -1,0 +1,17 @@
+project_name: "tdm_anonymization"
+threshold: 0.90
+sample_size: 100
+seed_secret: "TDM_SECRET_2026"
+input_path: "data/input"
+output_path: "data/output"
+log_path: "logs/tdm.log"
+
+sensitive_types:
+  - cedula_ec
+  - email
+  - telefono_ec
+
+tables:
+  - clientes.csv
+  - facturas.csv
+  - notificaciones.csv
