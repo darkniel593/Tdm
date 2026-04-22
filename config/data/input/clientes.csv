@@ -1,6 +1,0 @@
-customer_id,nombre,apellido,cedula,telefono,email,direccion
-CUS001,Ana,Perez,1710034065,0991234567,ana.perez@testmail.com,Av Amazonas y Naciones Unidas
-CUS002,Luis,Gomez,0926687854,0987654321,luis.gomez@testmail.com,Av 6 de Diciembre y Eloy Alfaro
-CUS003,Carla,Romero,1104680139,0971112233,carla.romero@testmail.com,Calle Loja y Guayaquil
-CUS004,Pedro,Morales,1718395072,0964455667,pedro.morales@testmail.com,Av Colon y Reina Victoria
-CUS005,Maria,Lopez,0924456781,0998877665,maria.lopez@testmail.com,Av Patria y 10 de Agosto
