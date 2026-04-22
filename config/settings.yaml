@@ -15,3 +15,17 @@ tables:
   - clientes.csv
   - facturas.csv
   - notificaciones.csv
+
+correlation_groups:
+  cedula_cliente_group:
+    - "clientes.csv.cedula"
+    - "facturas.csv.cedula_cliente"
+
+  email_group:
+    - "clientes.csv.email"
+
+  telefono_group:
+    - "clientes.csv.telefono"
+
+mixed_columns:
+  - "notificaciones.csv.destino"

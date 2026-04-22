@@ -1,0 +1,11 @@
+customer_id,nombre,apellido,cedula,telefono,email,direccion
+CUS001,Luis,Perez,1458366828,0974755111,user_c46ea34da7@example.test,Av Amazonas y Naciones Unidas
+CUS002,Pedro,Perez,2322466521,0914286213,user_d69cc3f9c8@example.test,Av Colon y Reina Victoria
+CUS003,Carla,Morales,1116522390,0940575284,user_323419920f@example.test,Av Patria y 10 de Agosto
+CUS004,Sofia,Gomez,0729703777,0961422342,user_97df76b261@example.test,Av Amazonas y Naciones Unidas
+CUS005,Luis,Mendoza,1509185706,0913310485,user_b00aa2461f@example.test,Av 6 de Diciembre y Eloy Alfaro
+CUS006,Pedro,Romero,2207188778,0965358914,user_803a147914@example.test,Calle Loja y Guayaquil
+CUS007,Jorge,Morales,1919760684,0932492525,user_aeda0d8748@example.test,Av Patria y 10 de Agosto
+CUS008,Sofia,Vera,1711539260,0972032482,user_e0c935ce3f@example.test,Av Amazonas y Naciones Unidas
+CUS009,Daniel,Lopez,1115447367,0918553043,user_68acb56aa9@example.test,Av Colon y Reina Victoria
+CUS010,Maria,Romero,2341613194,0952051324,user_a989c8b9ff@example.test,Av Patria y 10 de Agosto

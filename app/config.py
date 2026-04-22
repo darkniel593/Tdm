@@ -2,7 +2,8 @@
 Módulo para la carga y gestión de la configuración del proyecto.
 
 Este módulo define la estructura de la configuración a través de una clase de datos
-y proporciona la funcionalidad para cargar los valores desde un archivo YAML.
+y proporciona la funcionalidad para cargar los valores desde un archivo YAML,
+incluyendo mapeos para correlación de datos y columnas de tipo mixto.
 """
 from __future__ import annotations
 
@@ -26,6 +27,10 @@ class Settings:
         log_path (str): Ruta del archivo donde se guardarán los registros (logs).
         sensitive_types (list[str]): Lista de tipos de datos sensibles a detectar.
         tables (list[str]): Lista de archivos (tablas) a analizar.
+        correlation_groups (dict[str, list[str]]): Grupos de columnas que deben mantener 
+            correlación durante la anonimización.
+        mixed_columns (list[str]): Lista de columnas que contienen tipos de datos mixtos 
+            (ej: email y teléfono en la misma columna).
     """
     project_name: str
     threshold: float
@@ -36,6 +41,8 @@ class Settings:
     log_path: str
     sensitive_types: list[str]
     tables: list[str]
+    correlation_groups: dict[str, list[str]]
+    mixed_columns: list[str]
 
 
 def load_settings(config_file: str = "config/settings.yaml") -> Settings:
@@ -69,4 +76,6 @@ def load_settings(config_file: str = "config/settings.yaml") -> Settings:
         log_path=data["log_path"],
         sensitive_types=data["sensitive_types"],
         tables=data["tables"],
+        correlation_groups=data.get("correlation_groups", {}),
+        mixed_columns=data.get("mixed_columns", []),
     )

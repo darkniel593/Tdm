@@ -24,3 +24,18 @@ def save_scan_report(results: list[dict], output_file: str) -> None:
     Path(output_file).parent.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(results)
     df.to_csv(output_file, index=False, encoding="utf-8")
+
+def save_transformation_audit(results: list[dict], output_file: str) -> None:
+    """
+    Guarda un registro detallado (auditoría) de las transformaciones realizadas en un archivo CSV.
+
+    Este reporte permite trazar qué tablas y columnas fueron procesadas durante la 
+    fase de anonimización.
+
+    Args:
+        results (list[dict]): Lista de diccionarios con el detalle de la auditoría.
+        output_file (str): Ruta completa al archivo CSV donde se guardará el reporte.
+    """
+    Path(output_file).parent.mkdir(parents=True, exist_ok=True)
+    df = pd.DataFrame(results)
+    df.to_csv(output_file, index=False, encoding="utf-8")
