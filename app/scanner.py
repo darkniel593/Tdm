@@ -16,9 +16,10 @@ def score_column(series: pd.Series) -> dict[str, float]:
     """
     Evalúa una Serie de pandas aplicando los detectores de datos sensibles disponibles.
 
-    Por cada fila válida y no nula en la columna, se suma un acierto cada vez que 
-    se cumple la condicional de datos sensibles. Devuelve las probabilidades
-    relativas de cada tipo sensible (puntos asertivos / total de registros no nulos).
+    Por cada fila válida y no nula en la columna, se verifica si cumple con los criterios
+    de datos sensibles (como cédula, email o teléfono). Retorna las probabilidades
+    relativas de cada tipo sensible, calculadas dividiendo los aciertos por el total 
+    de registros analizados.
 
     Args:
         series (pd.Series): La columna de un dataframe de pandas a evaluar.
@@ -27,7 +28,12 @@ def score_column(series: pd.Series) -> dict[str, float]:
         dict[str, float]: Diccionario con el tipo de dato como llave y el coeficiente de
             probabilidad correspondiente (entre 0.0 y 1.0).
     """
-    non_null_values = series.dropna().astype(str).str.strip()
+    non_null_values = (
+        series.dropna()
+        .astype(str)
+        .str.strip()
+    )
+
     total = len(non_null_values)
 
     if total == 0:
@@ -51,17 +57,21 @@ def score_column(series: pd.Series) -> dict[str, float]:
 def scan_file(file_path: str) -> list[dict]:
     """
     Escanea todas las columnas de un archivo CSV para detectar el posible tipo 
-    de información sensible que en estas recaiga y evalúa cuál tiene mayor coincidencia.
+    de información sensible que contengan y evalúa cuál tiene mayor coincidencia.
+
+    El archivo se lee con pd.read_csv preservando valores vacíos como strings 
+    y desactivando la inferencia de NAs. Si ninguna coincidencia es encontrada
+    (un puntaje máximo de 0), el tipo detectado será 'unknown'.
 
     Args:
         file_path (str): Ruta completa o relativa al archivo CSV que se desea inspeccionar.
 
     Returns:
         list[dict]: Retorna una lista de diccionarios, un diccionario por cada columna, 
-            indicando el nombre de la tabla, columna, el tipo detectado con mayor 
-            congruencia y su puntaje consolidado.
+            indicando el nombre de la tabla, nombre de la columna, el tipo detectado
+            (detected_type) con mayor congruencia y su puntaje consolidado (score).
     """
-    df = pd.read_csv(file_path)
+    df = pd.read_csv(file_path, dtype=str, keep_default_na=False)
     results = []
 
     for column in df.columns:
@@ -70,6 +80,9 @@ def scan_file(file_path: str) -> list[dict]:
         # Determinar el tipo de dato que tuvo mayor coincidencia
         best_type = max(scores, key=scores.get)
         best_score = scores[best_type]
+
+        if best_score == 0:
+            best_type = "unknown"
 
         results.append(
             {
