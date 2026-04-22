@@ -152,6 +152,11 @@ python -m app.main
 python -m app.generate_sample_data
 ```
 
+Para generar un volumen mayor:
+```bash
+TDM_SAMPLE_ROWS=1000 python -m app.generate_sample_data
+```
+
 ### 8.2 Ejecutar escaneo y anonimización
 ```bash
 python -m app.main
